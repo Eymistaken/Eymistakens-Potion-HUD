@@ -42,11 +42,19 @@ replay_pid*
 # The published copy lives on the release itself, not here.
 docs/
 
-# --- AI assistant files ---
+# --- Local-only notes and editor tool files ---
 CLAUDE.md
 GEMINI.md
+AGENTS.md
+AGENTS.override.md
 .claude/
 .agent/
+.cursor/
+.codex/
+.github/copilot-instructions.md
+/PLAN.md
+/WALKTHROUGH.md
+/HUDdocsource.md
 
 # --- OS junk ---
 .DS_Store
