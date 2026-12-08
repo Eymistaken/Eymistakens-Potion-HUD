@@ -1,9 +1,13 @@
+// Shared by every node. Stonecutter runs this once per versions/<node> project, with that
+// node's gradle.properties layered over the root one.
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.17.21'
+    id 'net.fabricmc.fabric-loom'
     id 'maven-publish'
 }
 
-version = project.mod_version
+// eymistakens-potion-hud-<mod_version>+<jar_label>.jar, with the same version in
+// fabric.mod.json.
+version = "${project.mod_version}+${project.jar_label}"
 group = project.maven_group
 
 base {
@@ -16,7 +20,7 @@ repositories {
     maven { url 'https://maven.terraformersmc.com/releases/' }
     maven { url 'https://maven.shedaniel.me/' }
     // Optional escape hatch: drop the HUD jar into libs/ if JitPack is unreachable.
-    flatDir { dirs 'libs' }
+    flatDir { dirs rootProject.file('libs') }
 }
 
 dependencies {
@@ -29,16 +33,32 @@ dependencies {
     // them off the runtime classpath lets the standalone path start without the HUD.
     //
     // The HUD: present, this mod is one of its modules; absent, it draws itself.
-    compileOnly "com.github.Eymistaken:Eymistaken-s-hud:${project.eymistakens_hud_version}"
+    compileOnly project.eymistakens_hud_dep
     // Cloth Config: the standalone settings screen. Mod Menu: the button that opens it.
     compileOnly "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
     compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 }
 
+loom {
+    // The 26.3 dev client keeps the run/ folder at the repository root. Other nodes get
+    // their own (versions/<node>/run, Loom's default): a world or options.txt saved by a
+    // newer game does not open in an older one.
+    if (project.name == '26.3') {
+        runConfigs.configureEach {
+            runDir = '../../run'
+        }
+    }
+}
+
 processResources {
-    inputs.property "version", project.version
+    def props = [
+        version: project.version,
+        mc_dep : project.mc_dep,
+        hud_min: project.hud_min,
+    ]
+    inputs.properties props
     filesMatching("fabric.mod.json") {
-        expand "version": project.version
+        expand props
     }
 }
 
@@ -52,10 +72,24 @@ java {
     targetCompatibility = JavaVersion.toVersion(project.java_version)
 }
 
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
+// Every node's jars in one folder, build/libs/ at the repository root, for the release.
+tasks.register('collectJars', Copy) {
+    group = 'build'
+    description = "Copies this node's mod and sources jars to the root build/libs/."
+    from tasks.named('jar'), tasks.named('sourcesJar')
+    into rootProject.layout.buildDirectory.dir('libs')
+}
+
+// One publishing module, so a JitPack build of this repository keeps a single main line:
+// the 26.3 node, under the coordinates the build had before it had nodes.
+if (project.name == '26.3') {
+    publishing {
+        publications {
+            mavenJava(MavenPublication) {
+                from components.java
+                artifactId = rootProject.name
+                version = project.mod_version
+            }
         }
     }
 }

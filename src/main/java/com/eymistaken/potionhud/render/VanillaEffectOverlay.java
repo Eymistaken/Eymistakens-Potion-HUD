@@ -6,8 +6,7 @@ import com.eymistaken.potionhud.PotionHudConfig;
 import com.eymistaken.potionhud.PotionHudConfig.DisplayMode;
 import com.eymistaken.potionhud.PotionHudConfig.DisplaySettings;
 import java.util.List;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
-import net.minecraft.client.DeltaTracker;
+import com.eymistaken.potionhud.compat.HudLayers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -17,29 +16,20 @@ import net.minecraft.client.gui.screens.Screen;
  * player and them: it decides per frame whether they are drawn plainly, drawn with a
  * duration readout woven in, or not drawn at all.
  *
- * <p>Registered once through {@code HudElementRegistry.replaceElement}, then reads
+ * <p>Registered once through {@link HudLayers#wrapMobEffects}, then reads
  * {@link DisplayMode} every frame — which is why switching modes takes effect on the spot
  * rather than on the next restart.
  *
  * <p>Where each icon lands, and what gets drawn onto it, both live in
  * {@link VanillaIconGrid}; this class is only the gate.
  */
-public final class VanillaEffectOverlay implements HudElement {
+public final class VanillaEffectOverlay implements HudLayers.Wrapper {
 
-    private final HudElement original;
     private final TextSink sink = new TextSink();
 
-    private VanillaEffectOverlay(HudElement original) {
-        this.original = original;
-    }
-
-    /** Handed to {@code HudElementRegistry.replaceElement} as a method reference. */
-    public static HudElement wrap(HudElement original) {
-        return new VanillaEffectOverlay(original);
-    }
-
+    /** {@code original} draws Minecraft's own icons, exactly as they would be without this mod. */
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public void draw(GuiGraphicsExtractor graphics, Runnable original) {
         // In the HUD editor the module previews whichever mode is selected, and it draws
         // the whole grid itself — frames, sprites and all — because the extras cannot be
         // put on icons that Minecraft may or may not paint behind a screen. Leaving this
@@ -52,7 +42,7 @@ public final class VanillaEffectOverlay implements HudElement {
         // Switched off entirely, the icons go back to behaving as if the mod were not
         // installed — which is the difference between that and HIDDEN.
         if (!cfg.enabled) {
-            original.extractRenderState(graphics, deltaTracker);
+            original.run();
             return;
         }
 
@@ -62,7 +52,7 @@ public final class VanillaEffectOverlay implements HudElement {
 
         // VANILLA means exactly that: Minecraft's icons, untouched, nothing added.
         if (mode != DisplayMode.ENHANCED) {
-            original.extractRenderState(graphics, deltaTracker);
+            original.run();
             return;
         }
 

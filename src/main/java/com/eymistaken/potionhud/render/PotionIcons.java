@@ -2,9 +2,9 @@ package com.eymistaken.potionhud.render;
 
 import com.eymistaken.potionhud.EffectSnapshot;
 import com.eymistaken.potionhud.PotionHudConfig.IconStyle;
+import com.eymistaken.potionhud.compat.Draw;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
@@ -52,7 +52,7 @@ public final class PotionIcons {
         }
         // The tint argument is what carries the module's fade onto the icon; the
         // four-int overload would draw it at full opacity regardless.
-        context.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, size, size, tint);
+        Draw.sprite(context, sprite, x, y, size, size, tint);
     }
 
     /**

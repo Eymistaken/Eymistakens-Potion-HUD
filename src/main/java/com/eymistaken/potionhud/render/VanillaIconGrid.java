@@ -7,16 +7,15 @@ import com.eymistaken.potionhud.PotionHudConfig.DisplaySettings;
 import com.eymistaken.potionhud.PotionHudConfig.IconStyle;
 import com.eymistaken.potionhud.PotionHudConfig.TimeFormat;
 import com.eymistaken.potionhud.PotionHudConfig.VanillaBar;
+import com.eymistaken.potionhud.compat.Draw;
 import com.eymistaken.potionhud.util.DurationFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 /**
  * Minecraft's own top-right effect grid: where each icon lands, and everything this mod
@@ -197,7 +196,7 @@ public final class VanillaIconGrid {
             Identifier frame = snap.ambient() ? FRAME_AMBIENT : FRAME;
             // The frame stays solid and only the icon inside it fades, which is vanilla's
             // rule rather than ours: it keeps the row readable as the effect runs out.
-            context.blitSprite(RenderPipelines.GUI_TEXTURED, frame, c.x(), c.y(), cell, cell, frameTint);
+            Draw.sprite(context, frame, c.x(), c.y(), cell, cell, frameTint);
             PotionIcons.draw(context, snap, c.x() + FRAME_INSET, c.y() + FRAME_INSET,
                 inner, IconStyle.SPRITE, sink.col(ARGB.white(expiryFade(snap))));
         }
@@ -220,9 +219,9 @@ public final class VanillaIconGrid {
         int duration = snap.duration();
         if (duration > VANILLA_FADE_TICKS) return 1f;
 
-        float floor = Mth.clamp(duration / 10.0f / 5.0f * 0.5f, 0.0f, 0.5f);
-        float swing = Mth.clamp((10 - duration / 20) / 10.0f * 0.25f, 0.0f, 0.25f);
-        return Mth.clamp(floor + (float) Math.cos(duration * Math.PI / 5.0) * swing, 0.0f, 1.0f);
+        float floor = Math.clamp(duration / 10.0f / 5.0f * 0.5f, 0.0f, 0.5f);
+        float swing = Math.clamp((10 - duration / 20) / 10.0f * 0.25f, 0.0f, 0.25f);
+        return Math.clamp(floor + (float) Math.cos(duration * Math.PI / 5.0) * swing, 0.0f, 1.0f);
     }
 
     /**

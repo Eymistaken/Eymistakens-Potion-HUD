@@ -57,15 +57,25 @@ jobs:
       # Committed from Windows, the wrapper can arrive without its execute bit.
       - run: chmod +x ./gradlew
 
-      - run: ./gradlew build --no-daemon --stacktrace
+      - run: ./gradlew clean build collectJars --no-daemon --stacktrace
 
-      # The sources and dev jars are build products, not something to hand a player.
-      - name: Collect the mod jar
+      # One jar per Minecraft version, each named after its node's jar_label. The sources
+      # jars are build products, not something to hand a player, and a missing node jar
+      # stops the run before anything is released.
+      - name: Collect the mod jars
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
         run: |
           mkdir -p artifacts
-          find build/libs -maxdepth 1 -name '*.jar' \
-            ! -name '*-sources.jar' ! -name '*-dev.jar' ! -name '*-dev-shadow.jar' \
-            -exec cp {} artifacts/ \;
+          for props in versions/*/gradle.properties; do
+            label=$(sed -n 's/^[[:space:]]*jar_label[[:space:]]*=[[:space:]]*//p' "$props" | tr -d '[:space:]')
+            jar="build/libs/eymistakens-potion-hud-${VERSION}+${label}.jar"
+            if [ ! -f "$jar" ]; then
+              echo "::error::Missing $jar"
+              exit 1
+            fi
+            cp "$jar" artifacts/
+          done
           ls -l artifacts
 
       - uses: actions/upload-artifact@v4

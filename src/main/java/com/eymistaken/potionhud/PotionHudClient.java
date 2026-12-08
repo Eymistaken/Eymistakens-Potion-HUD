@@ -1,6 +1,7 @@
 package com.eymistaken.potionhud;
 
 import com.eymistaken.potionhud.PotionHudConfig.DisplayMode;
+import com.eymistaken.potionhud.compat.HudLayers;
 import com.eymistaken.potionhud.render.VanillaEffectOverlay;
 import com.eymistaken.potionhud.standalone.StandaloneHud;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -8,8 +9,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -40,13 +39,12 @@ public class PotionHudClient implements ClientModInitializer {
 
         // Wrapped rather than removed, so all three vanilla-icon modes are one
         // registration and switching between them needs no restart.
-        HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, VanillaEffectOverlay::wrap);
+        HudLayers.wrapMobEffects(new VanillaEffectOverlay());
 
         if (!HudCompat.isPresent()) {
             // No host to hand modules to, so draw them ourselves. Before the chat layer,
             // matching where the HUD puts its own.
-            HudElementRegistry.attachElementBefore(
-                VanillaHudElements.CHAT, STANDALONE_LAYER, new StandaloneHud());
+            HudLayers.attachBeforeChat(STANDALONE_LAYER, new StandaloneHud());
         }
 
         cycleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(

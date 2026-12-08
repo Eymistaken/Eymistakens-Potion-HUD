@@ -7,15 +7,14 @@ import com.eymistaken.potionhud.util.Tween;
 import com.eymistaken.potionhud.view.Anchors;
 import com.eymistaken.potionhud.view.PotionListView;
 import com.eymistaken.potionhud.view.PotionViews;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
-import net.minecraft.client.DeltaTracker;
+import com.eymistaken.potionhud.compat.HudLayers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Draws the custom effect list when Eymistaken's HUD is not installed.
  *
- * <p>Registered as a plain Fabric HUD element, and only when the HUD is absent — with it
+ * <p>Registered as a plain Fabric HUD layer, and only when the HUD is absent — with it
  * present, this never runs and the modules do the drawing instead, so the two can never
  * both put a potion list on screen.
  *
@@ -23,7 +22,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
  * What is kept: every display, every setting, and the same fade in and out — the anchor
  * and offsets come from the same config fields the editor would have written.
  */
-public final class StandaloneHud implements HudElement {
+public final class StandaloneHud implements HudLayers.Layer {
 
     private static final float FADE_SECONDS = 0.18f;
 
@@ -35,7 +34,7 @@ public final class StandaloneHud implements HudElement {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public void draw(GuiGraphicsExtractor graphics) {
         PotionHudConfig config = PotionHudConfig.instance;
         if (!config.general.standaloneRendering) return;
 
