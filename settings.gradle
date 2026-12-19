@@ -23,7 +23,7 @@ plugins {
 }
 
 // One source tree, one jar per node. Each node is compiled against one Minecraft version
-// and runs on that version only; the values that differ live in
+// and runs on that version, the 26.4 one on 26.4.1 too; the values that differ live in
 // versions/<node>/gradle.properties.
 stonecutter {
     kotlinController = false
